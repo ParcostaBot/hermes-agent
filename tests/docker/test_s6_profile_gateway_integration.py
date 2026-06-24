@@ -19,9 +19,6 @@ operations work correctly under UID 10000.
 """
 from __future__ import annotations
 
-import subprocess
-import time
-
 from tests.docker.conftest import docker_exec, start_container
 
 
@@ -90,12 +87,7 @@ def test_s6_unregister_removes_service_dir_in_live_container(
     """unregister_profile_gateway must stop the service, remove the
     directory, and trigger s6-svscan rescan so the supervise process
     is dropped."""
-    subprocess.run(
-        ["docker", "run", "-d", "--name", container_name, built_image,
-         "sleep", "120"],
-        check=True, capture_output=True, timeout=30,
-    )
-    time.sleep(3)
+    start_container(built_image, container_name, cmd="sleep 120")
 
     # First register so we have something to unregister.
     r = docker_exec(container_name, "python3", "-c", _REGISTER_SCRIPT, timeout=30)
